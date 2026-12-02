@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Приглашение</title>
+<style>
+:root{--bg:#ffeedd;--card:#fffaf5;--ink:#3d2a1f;--muted:#9a8070;--accent:#e8793a;--accent2:#fddcc4;--on:#fff;--shadow:rgba(232,121,58,.22);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#231812;--card:#30211a;--ink:#fbeadf;--muted:#c4a898;--accent:#f5a06a;--accent2:#4d3225;--on:#2b1608;--shadow:rgba(0,0,0,.4);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;display:flex;align-items:center;justify-content:center;padding:20px;overflow-x:hidden}
+.ticket{width:100%;max-width:380px;background:var(--card);border-radius:22px;box-shadow:0 20px 50px var(--shadow);position:relative;text-align:center}
+.top{padding:36px 28px 26px}
+.tag{letter-spacing:.3em;font-size:11px;color:var(--accent);text-transform:uppercase;font-family:system-ui,sans-serif}
+h1{font-size:40px;margin:10px 0 6px;font-style:italic;font-weight:400}
+p{margin:8px 0;line-height:1.5}
+.muted{color:var(--muted)}
+.tear{position:relative;border-top:2px dashed var(--accent2);margin:0 18px}
+.tear::before,.tear::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.tear::before{left:-30px}.tear::after{right:-30px}
+.bottom{padding:24px 28px 30px;min-height:190px}
+.row{display:flex;justify-content:space-around;gap:10px;margin-bottom:20px}
+.row div{font-family:system-ui,sans-serif}
+.row small{display:block;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.row b{font-size:16px}
+.btns{display:flex;gap:12px;justify-content:center;position:relative;height:50px}
+button{font:600 16px system-ui,sans-serif;border:0;border-radius:999px;padding:14px 30px;cursor:pointer}
+.yes{background:var(--accent);color:var(--on)}
+.no{background:var(--accent2);color:var(--ink)}
+.hidden{display:none}
+.big{font-size:26px;font-style:italic}
+.cal{margin-top:14px;background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.heart{position:fixed;top:-40px;font-size:26px;animation:fall 4s linear forwards;pointer-events:none;z-index:10}
+@keyframes fall{to{transform:translateY(115vh) rotate(40deg)}}
+</style>
+</head>
+<body>
+<main class="ticket">
+  <div class="top">
+    <div class="tag">Билет</div>
+    <h1 id="name"></h1>
+    <p>Пойдёшь со мной на свидание?</p>
+  </div>
+  <div class="tear"></div>
+  <div class="bottom">
+    <div class="row">
+      <div><small>Дата</small><b id="date"></b></div>
+      <div><small>Время</small><b id="time"></b></div>
+      <div><small>Место</small><b id="place"></b></div>
+    </div>
+
+    <section id="ask">
+      <div class="btns" id="btns">
+        <button class="yes" id="yes">Да</button>
+        <button class="no" id="no">Нет</button>
+      </div>
+    </section>
+
+    <section id="sure" class="hidden">
+      <p class="muted">Точно уверена?</p>
+      <div class="btns" id="btns2">
+        <button class="yes" id="yes2">Да</button>
+        <button class="no" id="no2">Нет</button>
+      </div>
+    </section>
+
+    <section id="done" class="hidden">
+      <p class="big">Я знал, что ты согласишься!</p>
+      <p class="muted">Обо всём позабочусь я.<br>Тебе нужно только прийти с красивой улыбкой.</p>
+      <button class="cal" id="cal">Добавить в календарь</button>
+    </section>
+  </div>
+</main>
+
+<script>
+// ===== Меняй только это =====
+const CFG = {
+  name: "Ботақаным",
+  date: "2026-12-05",   // ГГГГ-ММ-ДД
+  time: "15:00",
+  place: "Сюрприз",
+  title: "Свидание"
+};
+// ============================
+
+const $ = id => document.getElementById(id);
+$("name").textContent = CFG.name;
+$("time").textContent = CFG.time;
+$("place").textContent = CFG.place;
+$("date").textContent = CFG.date.split("-").reverse().join(".");
+
+function dodge(btn){
+  const move = () => {
+    const parent = btn.parentElement;
+    btn.style.position = "relative";
+    btn.style.left = (Math.random()*120-60) + "px";
+    btn.style.top = (Math.random()*60-30) + "px";
+  };
+  btn.addEventListener("mouseenter", move);
+  btn.addEventListener("touchstart", e => { e.preventDefault(); move(); }, {passive:false});
+  btn.addEventListener("click", move);
+}
+dodge($("no")); dodge($("no2"));
+
+$("yes").onclick = () => { $("ask").classList.add("hidden"); $("sure").classList.remove("hidden"); };
+$("yes2").onclick = () => {
+  $("sure").classList.add("hidden"); $("done").classList.remove("hidden");
+  for (let i=0;i<40;i++){
+    const h=document.createElement("span");
+    h.className="heart"; h.textContent=["💐","🌷","🌸","💗","❤️","💕"][i%6];
+    h.style.left=Math.random()*100+"vw"; h.style.animationDelay=(Math.random()*2.5)+"s";
+    document.body.appendChild(h); setTimeout(()=>h.remove(),7500);
+  }
+};
+
+$("cal").onclick = () => {
+  const d = CFG.date.replace(/-/g,""), t = CFG.time.replace(":","")+"00";
+  const [h,m] = CFG.time.split(":").map(Number);
+  const end = String((h+2)%24).padStart(2,"0")+String(m).padStart(2,"0")+"00";
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",
+    "DTSTART:"+d+"T"+t,"DTEND:"+d+"T"+end,
+    "SUMMARY:"+CFG.title,"LOCATION:"+CFG.place,
+    "BEGIN:VALARM","TRIGGER:-PT2H","ACTION:DISPLAY","DESCRIPTION:"+CFG.title,"END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download = "date.ics"; a.click();
+};
+</script>
+</body>
+</html>
